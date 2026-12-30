@@ -1,0 +1,44 @@
+[
+  {
+    "id": "openai",
+    "name": "OpenAI News",
+    "url": "https://openai.com/news/rss.xml",
+    "kind": "official",
+    "weight": 3
+  },
+  {
+    "id": "deepmind",
+    "name": "Google DeepMind",
+    "url": "https://deepmind.google/blog/rss.xml",
+    "kind": "official",
+    "weight": 3
+  },
+  {
+    "id": "google-ai",
+    "name": "Google AI",
+    "url": "https://blog.google/innovation-and-ai/technology/ai/rss/",
+    "kind": "official",
+    "weight": 2
+  },
+  {
+    "id": "huggingface",
+    "name": "Hugging Face Blog",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "kind": "official",
+    "weight": 3
+  },
+  {
+    "id": "google-research",
+    "name": "Google Research",
+    "url": "https://research.google/blog/rss/",
+    "kind": "official",
+    "weight": 2
+  },
+  {
+    "id": "arxiv-cl",
+    "name": "arXiv cs.CL",
+    "url": "https://rss.arxiv.org/rss/cs.CL",
+    "kind": "preprint",
+    "weight": 0
+  }
+]

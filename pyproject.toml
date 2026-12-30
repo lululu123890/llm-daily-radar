@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-daily-radar"
+version = "0.1.0"
+description = "One relevant LLM news item a day, with auditable ranking and a searchable archive."
+requires-python = ">=3.10"
+dependencies = []
+license = {text = "MIT"}
+[project.scripts]
+llm-radar = "llm_radar.core:main"
+[tool.setuptools]
+packages = ["llm_radar"]
+

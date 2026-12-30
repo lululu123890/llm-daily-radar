@@ -1,0 +1,55 @@
+name: Daily news & dashboard
+on:
+  schedule:
+    # 08:17 UTC+8 every day; GitHub may start scheduled jobs later.
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: daily-radar-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - name: Collect one eligible story
+        run: python -m llm_radar update
+      - name: Commit updated public archive
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/news.json data/health.json NEWS.md docs/
+          if ! git diff --cached --quiet; then
+            git commit -m "news: refresh daily public archive"
+            git push
+          fi
+      - name: Upload searchable dashboard
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+  deploy:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+

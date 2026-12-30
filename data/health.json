@@ -1,0 +1,39 @@
+{
+  "checked_at_utc": "2026-12-30T15:08:09.570613+00:00",
+  "day": "2026-12-30",
+  "status": "selected",
+  "sources": [
+    {
+      "source": "OpenAI News",
+      "ok": true,
+      "parsed": 1492
+    },
+    {
+      "source": "Google DeepMind",
+      "ok": true,
+      "parsed": 100
+    },
+    {
+      "source": "Google AI",
+      "ok": true,
+      "parsed": 20
+    },
+    {
+      "source": "Hugging Face Blog",
+      "ok": true,
+      "parsed": 100
+    },
+    {
+      "source": "Google Research",
+      "ok": true,
+      "parsed": 100
+    },
+    {
+      "source": "arXiv cs.CL",
+      "ok": true,
+      "parsed": 194
+    }
+  ],
+  "parsed": 2006,
+  "eligible": 2
+}

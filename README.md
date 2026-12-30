@@ -1,0 +1,72 @@
+# LLM Daily Radar · 大模型每日新闻
+
+**每天一条经过筛选的大模型动态，逐日积累个人研究知识库。**  
+One source-linked LLM story per UTC+8 calendar day, with a searchable archive and research takeaways. No paid API, GPU, or external service credentials required.
+
+[打开新闻检索网站](https://lululu123890.github.io/llm-daily-radar/) · [阅读今日精选与历史归档](NEWS.md) · [RSS订阅](https://lululu123890.github.io/llm-daily-radar/feed.xml) · [下载CSV](docs/news.csv)
+
+## Features / 主要功能
+
+| 功能 | 实现 |
+|---|---|
+| 自动聚合 | 官方 RSS/Atom，多源并发、超时隔离、健康检查 |
+| 日更精选 | 每天最多一条；按模型主题相关性、发布时间、来源权重、主题标签与来源多样性排序 |
+| 去重 | 标准化 URL、移除跟踪参数、标题相似度；同一天反复运行不重复收录 |
+| 分类与关键字 | 语音音频、多模态、模型发布、推理/智能体、训练数据、安全评测、开源部署等 |
+| 摘要与技术思考 | 透明规则摘要、来源短摘录、结合分类给出研究启发；不把自动建议当作新闻事实 |
+| 交互式知识库 | 多关键词检索、分类/来源/月份筛选、收藏、个人感悟笔记与导出、随机回顾、近七天趋势、热门分类 |
+| 多格式归档 | Markdown、JSON、CSV、RSS、单文件 HTML，GitHub Actions 定时更新并部署网站 |
+
+## How it works
+
+~~~mermaid
+flowchart LR
+ A[Official RSS / Atom] --> B[Concurrent fetch & XML parse]
+ B --> C[Filter model-specific terms / freshness]
+ C --> D[Canonical URL + title dedup]
+ D --> E[Explainable ranking / one per day]
+ E --> F[Archive JSON]
+ F --> G[Markdown / RSS / CSV]
+ F --> H[Searchable static dashboard]
+~~~
+
+评分（可审计）：标题中直接匹配模型相关关键词 +5，否则正文元数据匹配 +2；新鲜度为 6×exp(-age/3)，再加来源权重、分类证据，减最近来源复用惩罚。优先选择过去七天内的官方动态；安静时段可选近期 arXiv 预印本（明确标记），最久不超过14天。保留原始发布日期与收录日期；没有合格的新内容时记录无结果，不重复或编造新闻。
+
+官方数据源在 [sources.json](sources.json)：[OpenAI](https://openai.com/news/rss.xml)、[Google DeepMind](https://deepmind.google/blog/rss.xml)、[Google AI](https://blog.google/innovation-and-ai/technology/ai/rss/)、[Hugging Face](https://huggingface.co/blog/feed.xml)、[Google Research](https://research.google/blog/rss/)、[arXiv cs.CL](https://rss.arxiv.org/rss/cs.CL)。来源自述不一定是独立验证。预印本未经同行评审。仅使用标题、链接、原始日期、分类和很短的来源简介摘录（不保存全文）；研究感悟为按主题自动映射的建议。摘要基于标题与RSS元数据，不是全文阅读或 LLM 生成；需要核对具体发布范围、评测和结论时，请点原文。
+
+## Quick start
+
+Python 3.10+，核心实现仅用标准库。先 clone，再在项目根目录运行：
+
+~~~bash
+python -m unittest discover -s tests -v
+python -m llm_radar update --dry-run
+python -m llm_radar update
+python -m llm_radar search "Gemini"
+python -m llm_radar search --tag 语音音频
+python -m llm_radar stats
+python -m llm_radar render
+~~~
+
+打开 `docs/index.html` 即可离线浏览归档，无需运行服务器；收藏与个人笔记仅写入浏览器 localStorage，支持导出自己的笔记 JSON。可通过 `python -m http.server 8000 --directory docs` 本地访问。CLI 搜索结果也为 JSON，可进一步用 pandas 分析。
+
+## Daily schedule
+
+GitHub Actions 每天 UTC+8 08:17（UTC 00:17）运行；可手动执行 "Daily news & dashboard"。GitHub 的调度可能延迟；若公开仓库长期无活动，平台可能停用定时任务。失败只记录状态，保留既有历史数据。不需要私人 API Token：工作流内置的仓库级 GITHUB_TOKEN 用于提交归档；部署采用 GitHub Pages 的标准 Actions 权限。可在 Settings → Pages 选择 GitHub Actions 发布。在 Actions 中可查看日志和停用/重新启用任务。
+
+## 数据结构与边界
+
+`data/news.json` 是唯一归档：每条记录包括 collection day、published UTC、来源、可信链接、主题标签、关键词、摘要、研究启发、评分明细及入选候选数。`data/health.json` 记录最近一次实际抓取状态。`docs/` 和 `NEWS.md` 可由归档完全重建。规则排序不是事实准确性鉴定，也不能覆盖所有媒体，不冒充全面新闻搜索或客观重要性排名。无需模型额度，适合在本科/研究生 AI 方向作品集展示信息检索与工程化思路。
+
+MIT code license; news titles and linked material belong to their respective publishers. Initial implementation developed with AI assistance.
+
+## 可选：本地大模型润色摘要与研究感悟
+
+默认规则摘要始终可用，不调用付费 API。若已在本机安装 Ollama 与任一本地聊天模型，可对当日最新记录执行：
+
+~~~bash
+python -m llm_radar enrich --model <your-local-ollama-model>
+~~~
+
+该命令仅连接本机 127.0.0.1:11434，输入标题和短RSS摘录，不发送私人数据或全文。保留原始规则摘要及研究感悟，生成内容明确标记为AI建议；无法从有限元数据判断时请读原文。可选调用采用模拟测试验证接口，未在本项目实际下载或运行模型。GitHub 日更默认不调用该命令。
+

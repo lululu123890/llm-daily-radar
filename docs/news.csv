@@ -1,0 +1,2 @@
+﻿collection_date,published_utc,source,kind,title,tags,summary,reflection,url
+2026-12-30,2026-12-27T14:50:31+00:00,Google DeepMind,官方来源动态,Dedicated cryptanalysis safeguards for Gemini,安全与评测,Google DeepMind于12月27日宣布，正在最新Gemini模型中逐步加入专门的密码分析安全防护，限制利用模型削弱广泛采用的加密方案。官方同时强调仍支持防御性安全、教学和学术研究，并将持续减少误拒。,模型安全不能只看拦截率：如果正常的防御、教学和科研请求也被拒绝，实用性就会下降。可设计合法场景与风险场景的配对测试，同时报告安全拦截率、合法请求误拒率与边界案例。,https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini
