@@ -5,6 +5,7 @@
 <title>LLM Daily Radar · 大模型每日新闻</title>
 <meta name="description" content="每天一条值得关注的大模型动态，附来源、分类、摘要与研究启发。">
 <link rel="alternate" type="application/rss+xml" title="LLM Daily Radar" href="feed.xml">
+<link rel="stylesheet" href="chat.css">
 <style>
 :root{color-scheme:light dark;--bg:#f3f6fb;--panel:#ffffff;--ink:#182a3b;--muted:#607184;--line:#dfe6ed;--accent:#006c79;--accentSoft:#e0f4f3;--shadow:0 6px 24px #2938460b;--banner:#0e3440;--bannerText:#f3fbff}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1720;--panel:#152533;--ink:#eff7fc;--muted:#aec1cd;--line:#334758;--accent:#70e0d9;--accentSoft:#1b454c;--shadow:0 4px 18px #0003;--banner:#163c47;--bannerText:#f3fbff}}
@@ -27,19 +28,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </style>
 </head>
 <body><main>
-<nav class="topbar" aria-label="站点导航"><div class="brand"><span class="brandmark" aria-hidden="true">◎</span> LLM DAILY RADAR <span style="color:var(--accent)">2.0</span></div><button id="theme" aria-label="切换深浅色主题">☀ 浅色</button></nav>
+<nav class="topbar" aria-label="站点导航"><div class="brand"><span class="brandmark" aria-hidden="true">◎</span> LLM DAILY RADAR <span style="color:var(--accent)">2.1</span></div><button id="theme" aria-label="切换深浅色主题">☀ 浅色</button></nav>
 <header><div>
 <div class="eyebrow"><span class="live-dot"></span> AI RESEARCH INTELLIGENCE · <span id="todayDate"></span></div>
 <h1>今天，AI 有什么新动向？<span>大模型每日新闻雷达</span></h1>
 <p>每天精选一条可信的大模型动态。捕捉模型发布、语音、多模态、论文与推理技术，把新闻转化为你的研究灵感。</p>
 <div class="hero-links">
-<a class="cta" href="#archive">探索新闻 ↓</a><button id="heroRandom">⟳ 灵感盲盒</button><a href="feed.xml">RSS ↗</a><a href="news.csv" download>导出 CSV ↓</a><a href="news.json">数据 JSON ↗</a><a href="https://github.com/lululu123890/llm-daily-radar">GitHub 源码 ↗</a>
+<a class="cta" href="#radarChat">✦ 问 AI</a><a href="#archive">探索新闻 ↓</a><button id="heroRandom">⟳ 灵感盲盒</button><a href="feed.xml">RSS ↗</a><a href="news.csv" download>导出 CSV ↓</a><a href="news.json">数据 JSON ↗</a><a href="https://github.com/lululu123890/llm-daily-radar">GitHub 源码 ↗</a>
 </div></div><div class="radar-wrap" aria-hidden="true"><div><div class="radar"><span class="radar-core">AI</span><i class="blip a"></i><i class="blip b"></i><i class="blip c"></i></div><div class="radartext">RADAR ONLINE · 每日信号</div></div></div>
 </header>
 <div class="metrics" role="group" aria-label="归档统计">
 <div class="metric"><div class="metric-icon">▤</div><div><b id="total">0</b><span>累计精选</span></div></div><div class="metric"><div class="metric-icon">◉</div><div><b id="sourceCount">0</b><span>监测来源</span></div></div><div class="metric"><div class="metric-icon">↗</div><div><b id="weekCount">0</b><span>近七天收录</span></div></div><div class="metric"><div class="metric-icon">⚡</div><div><b id="freshRate">—</b><span>当天发布占比</span></div></div>
 </div>
 <section class="feature" id="todayFeature" aria-label="今日新闻"></section>
+<section class="chat-panel" id="radarChat" aria-label="新闻聊天 AI">
+<div class="chat-head"><div class="chat-brand"><div class="chat-orb" aria-hidden="true">✦</div><div><h2>Radar Copilot · 新闻聊天 AI</h2><p>问新闻、懂技术、找研究灵感 · 本机运行，无需 API Key</p></div></div><span class="fresh-badge">免费 · 本地推理</span></div>
+<div class="chat-controls"><button id="chatNews" aria-pressed="true">新闻问答</button><button id="chatGeneral" aria-pressed="false">自由聊天</button><label for="chatDevice" class="sr-only">推理设备</label><select id="chatDevice" title="推理设备"><option value="auto">自动设备</option><option value="gpu">WebGPU 加速</option><option value="cpu">CPU 兼容模式</option></select><button id="chatLoad" class="chat-primary">开启本机 AI</button><button id="chatStop" disabled>停止</button><button id="chatUnload" disabled>释放模型</button><button id="chatClear">清空聊天</button><span class="chat-state" id="chatState" role="status">未开启本机 AI</span></div>
+<div class="chat-status"><span id="chatStatus">点击开启才会下载 Qwen2.5-0.5B-Instruct (4-bit，约 800 MB)；推荐电脑 Chrome/Edge 与 Wi-Fi，CPU 模式较慢。</span> <progress id="chatProgress" max="100" value="0" hidden></progress><span>｜<a href="https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA" target="_blank" rel="noopener noreferrer">模型来源</a></span></div>
+<div class="chat-msgs" id="chatMessages" role="log" aria-label="聊天记录" aria-live="polite"></div>
+<div class="chat-compose"><div class="chat-prompts"><button data-chat-prompt="今天有什么大模型新闻？">⚡ 今天有什么新闻？</button><button data-chat-prompt="SageMaker 有什么研究启发？">✦ 找研究启发</button><button data-chat-prompt="Gemini 相关新闻">⌕ 查 Gemini</button><button data-chat-prompt="最近有哪些新闻？">▦ 近期热点</button></div>
+<div class="chat-context" id="chatContext" hidden><span id="chatContextLabel"></span><button id="chatUnselect">取消指定新闻</button></div>
+<form id="chatForm"><div class="chat-inputline"><label for="chatQuestion" class="sr-only">向 AI 提问</label><textarea id="chatQuestion" rows="2" maxlength="600" placeholder="例如：今天有什么大模型新闻？有什么研究启发？"></textarea><button id="chatSend" class="chat-primary" type="submit">发送 ↑</button></div></form>
+<p class="chat-footnote">未开启模型时可立即检索已有摘要，不冒充 AI 生成。开启后约 800 MB 首次下载，浏览器缓存可能被清理；使用设备计算资源，无需付费 API。自由聊天不联网；新闻回答仅基于归档摘要，模型可能出错。聊天仅在本次页面会话保留。</p></div></section>
 <div class="layout">
 <section aria-label="新闻列表" id="archive"><h2 class="sectiontitle">新闻档案 <span style="color:var(--accent)">/</span> Archive</h2>
 <div class="filters"><label for="query" class="sr-only">搜索关键词</label><input id="query" type="search" placeholder="搜索 Gemini、语音、训练、SFT…">
@@ -59,7 +69,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="panel"><h2>来源健康</h2><div id="health"></div><div class="helper">每日 08:17 / 14:37 / 21:37（UTC+8）检查，可能延迟。晚间若无当天发布内容，才回退最近 48 小时；无合格新闻不补写。</div></div>
 <div class="panel"><h2>阅读说明</h2><p class="helper">摘要：默认基于源标题与 RSS 元数据；另行核对原文的条目会明确标记。研究感悟：根据标签生成的建议，不表示原文事实。预印本未经同行评审。收藏记录保存在当前浏览器，不上传。原文标题、时间和链接保留，请以发布方为准。</p></div>
 </aside></div>
-<footer>LLM Daily Radar 2.0 · 自动整理，不替代原文阅读 · 不需要付费 API</footer></main><div id="toast" class="toast" role="status" hidden></div>
+<footer>LLM Daily Radar 2.1 · 自动整理，不替代原文阅读 · 不需要付费 API</footer></main><div id="toast" class="toast" role="status" hidden></div>
 <script id="data" type="application/json">{{RADAR_DATA}}</script>
 <script>
 "use strict";
@@ -124,7 +134,7 @@ function render(){
   if(x.keywords.length){const kw=el("div",null,"tagrow");kw.append(el("span","关键词：","helper"));for(const word of x.keywords)kw.append(button(word,()=>queryWord(word)));card.append(kw)}
   const detail=el("details");detail.append(el("summary","入选理由 · 排序分 "+x.score+" · 候选池 "+x.candidate_count),el("p",Object.entries(x.score_breakdown).map(([k,v])=>k+" "+v).join(" · ")+" · 收录时距发布 "+x.age_days_at_selection+" 天","score"));card.append(detail);
   const actions=el("div",null,"actions"),url=safeLink(x.url);if(url){const a=el("a","阅读原文 ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";actions.append(a)}
-  const b=el("button",bookmarks.has(x.id)?"★ 已收藏":"☆ 收藏");b.setAttribute("aria-pressed",String(bookmarks.has(x.id)));b.addEventListener("click",()=>{if(bookmarks.has(x.id))bookmarks.delete(x.id);else bookmarks.add(x.id);save();render()});actions.append(b);const rd=button(readIds.has(x.id)?"✓ 已读":"◯ 标为已读",()=>{if(readIds.has(x.id))readIds.delete(x.id);else readIds.add(x.id);if(!writeStore("llm-radar-read",[...readIds]))flash("当前浏览器无法保存阅读进度");render()});rd.setAttribute("aria-pressed",String(readIds.has(x.id)));actions.append(rd,button("⎘ 复制摘要",async()=>{const text=(x.title_zh||x.title)+"\n"+x.source+" · "+publicationDay(x)+"\n"+x.summary+"\n"+x.url;try{await navigator.clipboard.writeText(text);flash("摘要和原文链接已复制")}catch{const ta=el("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch{}ta.remove();flash(ok?"摘要和原文链接已复制":"浏览器未允许剪贴板访问")}}));card.append(actions);const note=el("textarea",null,"personal-note");note.placeholder="写下你的想法 / 复现计划（仅保存在本机）";note.value=typeof notes[x.id]==="string"?notes[x.id]:"";note.setAttribute("aria-label","个人感悟："+x.title);note.addEventListener("input",()=>{notes[x.id]=note.value;try{localStorage.setItem("llm-radar-notes",JSON.stringify(notes))}catch{}});card.append(el("p","我的感悟","section-label"),note);$("cards").append(card);
+  const b=el("button",bookmarks.has(x.id)?"★ 已收藏":"☆ 收藏");b.setAttribute("aria-pressed",String(bookmarks.has(x.id)));b.addEventListener("click",()=>{if(bookmarks.has(x.id))bookmarks.delete(x.id);else bookmarks.add(x.id);save();render()});actions.append(b);const rd=button(readIds.has(x.id)?"✓ 已读":"◯ 标为已读",()=>{if(readIds.has(x.id))readIds.delete(x.id);else readIds.add(x.id);if(!writeStore("llm-radar-read",[...readIds]))flash("当前浏览器无法保存阅读进度");render()});rd.setAttribute("aria-pressed",String(readIds.has(x.id)));actions.append(rd,button("⎘ 复制摘要",async()=>{const text=(x.title_zh||x.title)+"\n"+x.source+" · "+publicationDay(x)+"\n"+x.summary+"\n"+x.url;try{await navigator.clipboard.writeText(text);flash("摘要和原文链接已复制")}catch{const ta=el("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch{}ta.remove();flash(ok?"摘要和原文链接已复制":"浏览器未允许剪贴板访问")}}));actions.append(button("✦ 问 AI",()=>window.dispatchEvent(new CustomEvent("radar:ask",{detail:{id:x.id}}))));card.append(actions);const note=el("textarea",null,"personal-note");note.placeholder="写下你的想法 / 复现计划（仅保存在本机）";note.value=typeof notes[x.id]==="string"?notes[x.id]:"";note.setAttribute("aria-label","个人感悟："+x.title);note.addEventListener("input",()=>{notes[x.id]=note.value;try{localStorage.setItem("llm-radar-notes",JSON.stringify(notes))}catch{}});card.append(el("p","我的感悟","section-label"),note);$("cards").append(card);
  }
 }
 for(const id of ["query","tag","source","month","fresh"]){$(id).addEventListener(id==="query"?"input":"change",()=>{randomId=null;render()})}
@@ -137,6 +147,7 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&
 $("random").addEventListener("click",()=>{const rows=news.filter(matched);if(rows.length){randomId=rows[Math.floor(Math.random()*rows.length)].id;render()}});
 $("exportNotes").addEventListener("click",()=>{const payload=Object.entries(notes).filter(([k,v])=>typeof v==="string"&&v.trim()).map(([id,note])=>({id,title:news.find(x=>x.id===id)?.title||id,note}));const u=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="llm-radar-personal-notes.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
 render();
-</script></body></html>
+</script>
+<script type="module" src="chat-ui.mjs"></script></body></html>
 
 

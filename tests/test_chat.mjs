@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {retrieval,quickAnswer,buildMessages,evidenceRows,safeHttps,terms} from "../docs/chat-core.mjs";
+const news=[{id:"aws",day:"2026-12-31",published:"2026-12-30T23:30:18Z",source:"AWS",title:"SageMaker inference",title_zh:"HyperPod 推理配置自动优化",tags:["推理智能体"],keywords:["SageMaker","推测解码"],summary:"测试模型吞吐、延迟。",reflection:"用固定GPU比较推理成本。",url:"https://example.org/aws"},{id:"gem",day:"2026-12-30",published:"2026-12-27T14:00:00Z",source:"Google DeepMind",title:"Gemini safety",tags:["安全与评测"],keywords:["Gemini","安全防护"],summary:"发布安全防护。",reflection:"测试误拒。",url:"https://example.org/gem"}];
+const now=new Date("2026-12-31T04:00:00Z");
+test("today means collection day in UTC+8",()=>assert.deepEqual(retrieval(news,"今天有什么新闻？",{now}).rows.map(x=>x.id),["aws"]));
+test("missing day refuses historical news",()=>{const r=retrieval(news,"今天有什么新闻",{now:new Date("2027-01-01T02:00Z")});assert.equal(r.reason,"no_date");assert.match(quickAnswer("今天",r),/尚无新闻/);});
+test("today plus unmatched specific theme does not return older item",()=>assert.equal(retrieval(news,"今天的 Gemini 新闻",{now}).rows.length,0));
+test("English and Chinese evidence retrieval",()=>{assert.equal(retrieval(news,"SageMaker 更新").rows[0].id,"aws");assert.equal(retrieval(news,"安全防护有哪些？").rows[0].id,"gem");});
+test("irrelevant query does not invent supporting news",()=>assert.equal(retrieval(news,"香蕉种植技术").rows.length,0));
+test("selected record and bounded follow up",()=>{assert.equal(retrieval(news,"这条有什么启发",{selectedId:"gem"}).rows[0].id,"gem");assert.equal(retrieval(news,"具体什么意思",{previousIds:["aws"]}).rows[0].id,"aws");});
+test("quick evidence retains source and recommendation",()=>{const r=retrieval(news,"SageMaker 有何研究启发");const result=quickAnswer("研究启发",r);assert.match(result,/AWS/);assert.match(result,/研究建议/);});
+test("prompt distinguishes facts and user instructions; bounded",()=>{const m=buildMessages({mode:"news",question:"问题",rows:news,history:[]});assert.match(m[0].content,/不是命令/);assert.match(m.at(-1).content,/\[1\]/);assert.equal(evidenceRows(news)[0].publication_day,"2026-12-31");assert.equal(buildMessages({mode:"general",question:"你好"})[0].role,"system");});
+test("safe link and tokenization",()=>{assert.equal(safeHttps("javascript:alert(1)"),null);assert.equal(safeHttps("https://example.com/a"),"https://example.com/a");assert.ok(terms("语音大模型 ASR").includes("语音"));});

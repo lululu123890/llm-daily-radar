@@ -15,6 +15,7 @@ One source-linked LLM story per UTC+8 calendar day, with a searchable archive an
 | 分类与关键字 | 语音音频、多模态、模型发布、推理/智能体、训练数据、安全评测、开源部署等 |
 | 摘要与技术思考 | 透明规则摘要、来源短摘录、结合分类给出研究启发；不把自动建议当作新闻事实 |
 | 交互式知识库 | 关键词检索、分类/来源/月份/时效筛选、收藏、感悟笔记与导出；动态雷达、深浅色、灵感盲盒、阅读进度、七日信号图、来源小测验、复制摘要 |
+| Radar Copilot 聊天 AI | 关键词 + 中文二元词检索、带真实资料链接的问答；本机 Qwen 轻量模型（无需 API Key）、自由聊天，未加载模型时明确展示资料检索结果 |
 | 多格式归档 | Markdown、JSON、CSV、RSS、单文件 HTML，GitHub Actions 定时更新并部署网站 |
 
 ## How it works
@@ -70,3 +71,9 @@ python -m llm_radar enrich --model <your-local-ollama-model>
 
 该命令仅连接本机 127.0.0.1:11434，输入标题和短RSS摘录，不发送私人数据或全文。保留原始规则摘要及研究感悟，生成内容明确标记为AI建议；无法从有限元数据判断时请读原文。可选调用采用模拟测试验证接口，未在本项目实际下载或运行模型。GitHub 日更默认不调用该命令。
 
+
+## Radar Copilot：免费聊天 AI / Browser-local chat
+
+网站上点击“问 AI”，即刻用离线词法检索收录的新闻、摘要及研究建议。每条结果附真实的原文链接；当天无记录时不会用旧新闻冒充。对于生成式问答和自由聊天，点击“开启本机 AI”：使用 Transformers.js 3.8.1（固定 CDN 版本）和 [ONNX Qwen2.5-0.5B-Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA) 四位量化 (固定模型 revision)。无需账号、API Key、付费推理服务，使用访问者设备的 WebGPU 或 CPU/WASM，并在 Web Worker 中计算。首次下载约 800 MB 权重和运行时文件，推荐桌面 Chrome/Edge、Wi-Fi 和足够的可用内存/磁盘，之后可使用浏览器缓存；CPU 模式可能较慢。浏览器环境不支持或模型加载失败时仍可使用透明资料检索。模型只在点击开启时请求 CDN 和模型仓库；问题、对话不调用云端推理；聊天会话不持久化。模型较小，可能出错，引用的是检索资料而非事实真实性保证，自由聊天不联网。页面其他检索功能支持离线 HTML，聊天模块请通过 HTTPS 或本地 HTTP 服务器打开。
+
+本地验证：Node.js 22+ 下运行 node --test tests/test_chat.mjs（生成证据、时间边界、双语词法检索、无匹配拒答、链接安全）。CPU/WebGPU 实际运行速度取决于访问者设备，测试不把规则答案视作模型生成。
