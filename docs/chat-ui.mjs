@@ -92,7 +92,7 @@ function send(){
   else msg("assistant","系统","自由聊天需要先点击“开启本机 AI”。无需 API Key；首次下载模型约 800 MB，之后可使用本机缓存。");
   return;
  }
- const bubble=msg("assistant","Qwen 本机 AI · 正在思考","正在组织回答…");
+ const bubble=msg("assistant","Qwen 本机 AI","正在组织回答…");
  active={question:q,mode,result,bubble,partial:""};busy=true;controls();setState("AI 正在回答","本机推理中，CPU 模式可能较慢。");
  const context=history.filter(x=>x.mode===mode);worker.postMessage({type:"generate",messages:buildMessages({mode,question:q,rows:result?.rows||[],history:context})});
 }
@@ -105,4 +105,4 @@ $("chatUnselect").onclick=()=>{selectedId=null;showSelection()};
 for(const prompt of document.querySelectorAll("[data-chat-prompt]"))prompt.onclick=()=>{setMode("news");selectedId=null;showSelection();input.value=prompt.dataset.chatPrompt;input.focus()};
 window.addEventListener("radar:ask",e=>{const found=rows.find(x=>x.id===e.detail?.id);if(!found)return;setMode("news");selectedId=found.id;showSelection();input.value="这条新闻有什么研究启发？";$("radarChat").scrollIntoView({block:"start"});input.focus()});
 function welcome(){msg("assistant","Radar Copilot","你好！我可以帮你查找每日新闻、理解技术术语、整理研究启发。\n\n默认是无需下载的资料检索。开启本机 AI 后，就能使用 Qwen 小模型生成答案和自由聊天。");}
-welcome();setMode("news");controls();setState("未开启本机 AI","点击开启才会下载模型；聊天和个人笔记不上传至推理服务。");
+welcome();setMode("news");controls();setState("未开启本机 AI","首次下载约 800 MB；推荐 Chrome/Edge 和 Wi-Fi。聊天和个人笔记不上传至推理服务。");

@@ -6,6 +6,7 @@ let api=null,generator=null,busy=false;
 function send(type,extra={}){self.postMessage({type,...extra})}
 function progress(p){
  if(p.status==="progress")send("progress",{file:String(p.file||"").split("/").at(-1).slice(0,90),percent:Number.isFinite(p.progress)?Math.round(p.progress):null});
+ else if(p.status==="done"&&String(p.file||"").endsWith("model_q4.onnx"))send("status",{message:"权重下载完成，正在初始化推理引擎（CPU 可能需要等待）…"});
  else if(p.status==="initiate"||p.status==="download")send("status",{message:"正在准备模型文件…"});
 }
 async function load(mode){

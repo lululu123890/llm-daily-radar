@@ -22,7 +22,8 @@ export function retrieval(history, question, {now=new Date(), selectedId=null, p
  if(/今天|今日|当天|\btoday\b/.test(q))date=utc8Day(now);
  else if(/昨天|昨日|\byesterday\b/.test(q))date=utc8Day(new Date(now).getTime()-86400000);
  if(date){pool=pool.filter(x=>x.day===date);if(!pool.length)return {rows:[],reason:"no_date",date}}
- const words=terms(q);
+ let words=terms(q);
+ if(date){const generic=new Set("的是 是哪 哪家 家公 公司 来自 自哪 发布 布了 布的 内容 主要 有哪 有啥 是什 介绍 进展 更新 新闻 来了 说说 是谁".split(" "));words=words.filter(w=>!generic.has(w))}
  const follow=/(这条|它的|它们|刚才|上条|上一个|继续|详细|什么意思|具体|为什么|which one|that one|more detail)/.test(q);
  const prior=pool.filter(x=>previousIds.includes(x.id));
  if(follow&&!date&&prior.length&&(!words.length||words.every(w=>["具体","意思","原因","为何"].includes(w))))return {rows:prior.slice(0,limit),reason:"follow_up"};

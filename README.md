@@ -76,4 +76,4 @@ python -m llm_radar enrich --model <your-local-ollama-model>
 
 网站上点击“问 AI”，即刻用离线词法检索收录的新闻、摘要及研究建议。每条结果附真实的原文链接；当天无记录时不会用旧新闻冒充。对于生成式问答和自由聊天，点击“开启本机 AI”：使用 Transformers.js 3.8.1（固定 CDN 版本）和 [ONNX Qwen2.5-0.5B-Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA) 四位量化 (固定模型 revision)。无需账号、API Key、付费推理服务，使用访问者设备的 WebGPU 或 CPU/WASM，并在 Web Worker 中计算。首次下载约 800 MB 权重和运行时文件，推荐桌面 Chrome/Edge、Wi-Fi 和足够的可用内存/磁盘，之后可使用浏览器缓存；CPU 模式可能较慢。浏览器环境不支持或模型加载失败时仍可使用透明资料检索。模型只在点击开启时请求 CDN 和模型仓库；问题、对话不调用云端推理；聊天会话不持久化。模型较小，可能出错，引用的是检索资料而非事实真实性保证，自由聊天不联网。页面其他检索功能支持离线 HTML，聊天模块请通过 HTTPS 或本地 HTTP 服务器打开。
 
-本地验证：Node.js 22+ 下运行 node --test tests/test_chat.mjs（生成证据、时间边界、双语词法检索、无匹配拒答、链接安全）。CPU/WebGPU 实际运行速度取决于访问者设备，测试不把规则答案视作模型生成。
+本地验证：Node.js 22+ 下运行 node --test tests/test_chat.mjs（生成证据、时间边界、双语词法检索、无匹配拒答、链接安全）。CPU/WebGPU 实际速度取决于设备；2026-12-31，公开网页实测 CPU/WASM 模型完整下载并生成中文 SageMaker 新闻回答（真实归档链接）及自由聊天算术回答。WebGPU 设备性能未实测；测试不把规则答案视作模型生成。
