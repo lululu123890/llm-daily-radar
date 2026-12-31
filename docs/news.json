@@ -82,9 +82,9 @@
     }
   ],
   "health": {
-    "checked_at_utc": "2026-12-31T03:54:18.098659+00:00",
-    "day": "2026-12-31",
-    "status": "selected",
+    "checked_at_utc": "2026-12-31T20:40:36.131153+00:00",
+    "day": "2027-01-01",
+    "status": "awaiting_same_day_news",
     "policy": "same_day_first_48h_fallback",
     "phase": "same_day_only",
     "sources": [
@@ -95,8 +95,8 @@
       },
       {
         "source": "Google DeepMind",
-        "ok": false,
-        "error": "ParseError"
+        "ok": true,
+        "parsed": 100
       },
       {
         "source": "Google AI",
@@ -116,7 +116,7 @@
       {
         "source": "arXiv cs.CL",
         "ok": true,
-        "parsed": 194
+        "parsed": 220
       },
       {
         "source": "Microsoft Research",
@@ -136,21 +136,21 @@
       {
         "source": "arXiv cs.AI",
         "ok": true,
-        "parsed": 358
+        "parsed": 333
       },
       {
         "source": "arXiv cs.SD",
         "ok": true,
-        "parsed": 18
+        "parsed": 15
       },
       {
         "source": "arXiv eess.AS",
         "ok": true,
-        "parsed": 12
+        "parsed": 8
       }
     ],
-    "parsed": 2424,
-    "eligible": 2
+    "parsed": 2518,
+    "eligible": 0
   },
   "stats": {
     "total": 2,
