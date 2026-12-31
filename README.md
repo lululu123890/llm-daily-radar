@@ -15,7 +15,7 @@ One source-linked LLM story per UTC+8 calendar day, with a searchable archive an
 | 分类与关键字 | 语音音频、多模态、模型发布、推理/智能体、训练数据、安全评测、开源部署等 |
 | 摘要与技术思考 | 透明规则摘要、来源短摘录、结合分类给出研究启发；不把自动建议当作新闻事实 |
 | 交互式知识库 | 关键词检索、分类/来源/月份/时效筛选、收藏、感悟笔记与导出；动态雷达、深浅色、灵感盲盒、阅读进度、七日信号图、来源小测验、复制摘要 |
-| Radar Copilot 聊天 AI | 关键词 + 中文二元词检索、带真实资料链接的问答；本机 Qwen 轻量模型（无需 API Key）、自由聊天，未加载模型时明确展示资料检索结果 |
+| Radar Copilot 聊天 AI | 网页右侧通用聊天、本机 Qwen 轻量推理、常见技术术语即时解释；与新闻归档独立，无需 API Key |
 | 多格式归档 | Markdown、JSON、CSV、RSS、单文件 HTML，GitHub Actions 定时更新并部署网站 |
 
 ## How it works
@@ -72,8 +72,8 @@ python -m llm_radar enrich --model <your-local-ollama-model>
 该命令仅连接本机 127.0.0.1:11434，输入标题和短RSS摘录，不发送私人数据或全文。保留原始规则摘要及研究感悟，生成内容明确标记为AI建议；无法从有限元数据判断时请读原文。可选调用采用模拟测试验证接口，未在本项目实际下载或运行模型。GitHub 日更默认不调用该命令。
 
 
-## Radar Copilot：免费聊天 AI / Browser-local chat
+## Radar Copilot：免费自由聊天 / Browser-local chat
 
-网页桌面端聊天栏固定在文章右侧，点击“问 AI”只指定当前文章，不跳转阅读位置；手机端采用可关闭的底部问答栏。常见术语（集群、推理、TTFT、SFT 等）由内置技术词典直接解释，无需下载；不认识的术语或需要推理的问题引导开启本机 AI 并续答，不以新闻摘要冒充答案。每条结果附真实的原文链接；当天无记录时不会用旧新闻冒充；“今天有什么新闻”按收录日期返回并标注发布时间与近期回顾，“今天发布了什么新闻”严格按 UTC+8 发布日期检索。对于生成式问答和自由聊天，点击“开启本机 AI”：使用 Transformers.js 3.8.1（固定 CDN 版本）和 [ONNX Qwen2.5-0.5B-Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA) 四位量化 (固定模型 revision)。无需账号、API Key、付费推理服务，使用访问者设备的 WebGPU 或 CPU/WASM，并在 Web Worker 中计算。首次下载约 800 MB 权重和运行时文件，推荐桌面 Chrome/Edge、Wi-Fi 和足够的可用内存/磁盘，之后可使用浏览器缓存；CPU 模式可能较慢。浏览器环境不支持或模型加载失败时仍可使用透明资料检索。模型只在点击开启时请求 CDN 和模型仓库；问题、对话不调用云端推理；聊天会话不持久化。模型较小，可能出错，引用的是检索资料而非事实真实性保证，自由聊天不联网。页面其他检索功能支持离线 HTML，聊天模块请通过 HTTPS 或本地 HTTP 服务器打开。
+桌面端聊天栏固定在网页右侧，手机端采用可关闭的小窗。直接输入任何问题即可；聊天与新闻归档独立，不自动检索、注入或引用新闻。集群、推理、TTFT、SFT 等常见术语由内置技术词典解释，无需下载；其他自由聊天问题可以点击“开启本机 AI”，首次约 800 MB（含模型权重和运行时）。使用 Transformers.js 3.8.1（固定 CDN 版本）与 [ONNX Qwen2.5-0.5B-Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA) 四位量化固定模型 revision。无需账号或付费 API Key，在访问者设备的 WebGPU 或 CPU/WASM 上推理，并在 Web Worker 中计算。推荐 Chrome/Edge、Wi-Fi 和足够的内存/磁盘，之后可使用浏览器缓存；CPU 模式可能较慢。模型只在点击开启后请求 CDN 和模型仓库；问题、对话不调用云端推理，聊天会话不持久化。模型较小、无法联网获取实时信息，回答可能有误。聊天模块请通过 HTTPS 或本地 HTTP 服务器打开。
 
-本地验证：Node.js 22+ 下运行 node --test tests/test_chat.mjs（生成证据、时间边界、双语词法检索、无匹配拒答、链接安全）。CPU/WebGPU 实际速度取决于设备；2026-12-31，公开网页实测 CPU/WASM 模型完整下载并生成中文 SageMaker 新闻回答（真实归档链接）及自由聊天算术回答。WebGPU 设备性能未实测；测试不把规则答案视作模型生成。
+本地验证：Node.js 22+ 下运行 node --test tests/test_chat.mjs（通用聊天 prompt、历史限制、词典解释、与新闻数据隔离）。2026-12-31，实测公开网页 CPU/WASM 模型完整下载并成功自由聊天；WebGPU 设备性能未实测。未加载模型时的词典解释不冒充模型生成。

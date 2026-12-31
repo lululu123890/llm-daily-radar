@@ -16,7 +16,7 @@ const GLOSSARY=[
  {name:"批处理（Batching）",aliases:["批处理","batching","batch size","批大小","batch"],definition:"把多个输入请求合在一批进行计算，而不是每个请求完全独立处理。",example:"合并多个推理请求可能提高 GPU 利用率，但等批次形成也可能增加延迟。"},
  {name:"GPU",aliases:["gpu","图形处理器","显卡"],definition:"GPU 是适合大规模并行数值运算的处理器。神经网络的矩阵计算可以利用它的并行能力。",example:"训练语音大模型或推理语言模型时，GPU 可加速大量矩阵乘法。"},
  {name:"多模态（Multimodal）",aliases:["多模态","multimodal"],definition:"让模型处理或结合不同类型的信息，例如文字、音频、图像和视频。",example:"语音情感识别可以结合说话内容的语义与音高、强度、语速等声学信息。"},
- {name:"RAG（检索增强生成）",aliases:["rag","检索增强生成"],definition:"先从知识库检索与问题相关的资料，再把资料提供给生成模型，帮助它回答问题。",example:"这网页先检索已收录的新闻，再让本机模型根据资料组织答案；仍需核查原文。"},
+ {name:"RAG（检索增强生成）",aliases:["rag","检索增强生成"],definition:"先从知识库检索与问题相关的资料，再把资料提供给生成模型，帮助它回答问题。",example:"例如知识库问答系统先检索技术文档，再让模型根据资料回答；仍需核查原文。"},
  {name:"ASR（自动语音识别）",aliases:["asr","自动语音识别"],definition:"把人类的说话音频自动转换成文本。语音识别的是内容，不等于语音情绪识别。",example:"把采访录音转成逐句文本，通常是 ASR 的任务。"},
  {name:"LLM（大语言模型）",aliases:["llm","大语言模型","大模型"],definition:"大语言模型是通过大量数据训练、能理解或生成语言的神经网络模型。通常根据输入预测后续 token，也可经过任务适配。",example:"Qwen、Gemini 等模型可用于问答、摘要、写作或其他语言任务。"},
  {name:"WebGPU",aliases:["webgpu"],definition:"浏览器中的图形与通用并行计算接口，可以让网页使用设备 GPU 运行计算任务。",example:"本网站的本机 AI 可尝试 WebGPU 加速；设备不支持时可切换 CPU 模式。"},
@@ -38,10 +38,7 @@ export function lookupConcept(question){
  hits.sort((a,b)=>b.a.length-a.a.length);
  return hits[0]?.g||null;
 }
-export function conceptExplanation(concept,rows=[]){
+export function conceptExplanation(concept){
  if(!concept)return null;
- let text=concept.definition+"\n\n举个例子："+concept.example;
- if(concept.name.includes("集群")&&rows.some(x=>/hyperpod/i.test([x.title,x.title_zh,x.summary].join(" "))))text+="\n\n放到你正在看的新闻里：HyperPod 集群就是提供计算节点的环境，AWS 在上面测试模型推理配置，寻找更合适的部署方案。";
- return text;
+ return concept.definition+"\n\n举个例子："+concept.example;
 }
-export function reasoningIntent(q){return /为什么|为何|原因|能不能|能否|是否|是不是|怎么做|如何做|如何实现|怎么实现|怎么使用|如何使用|哪种|区别|不同|优缺点|优点|缺点|适合|影响|比较|对比|怎么选|怎么理解|how (?:to|does)|why\b|compare/i.test(q)}
