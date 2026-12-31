@@ -26,6 +26,8 @@ class RadarTests(unittest.TestCase):
         xml=b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>GPT launch</title><link rel="self" href="https://example.org/feed"/><link rel="alternate" href="/launch"/><updated>2026-12-29T12:00:00Z</updated><summary>New model</summary></entry></feed>'
         row=core.parse_feed(xml,SOURCE)[0]
         self.assertEqual(row.url,"https://example.org/launch")
+        self.assertEqual(row.date_basis,"updated_only")
+        self.assertEqual(core.rank_candidates([row],[],NOW),[])
     def test_reject_dtd(self):
         with self.assertRaises(ValueError):core.parse_feed(b'<!DOCTYPE rss [<!ENTITY x "x">]><rss/>',SOURCE)
     def test_not_html(self):
@@ -54,10 +56,38 @@ class RadarTests(unittest.TestCase):
         ranked=core.rank_candidates([a,duplicate,paper],[row],NOW)
         self.assertEqual(len(ranked),1)
         self.assertEqual(ranked[0][0],paper)
-    def test_prefer_official_news(self):
-        a=article(age=5)
+    def test_prefer_same_day_even_over_older_official(self):
+        a=article(age=1)
         paper=article("LLM reasoning paper","https://arxiv.org/abs/1",age=0,kind="preprint")
+        self.assertEqual(core.rank_candidates([paper,a],[],NOW)[0][0],paper)
+    def test_same_day_official_over_preprint(self):
+        a=article(age=.1)
+        paper=article("LLM reasoning research","https://arxiv.org/abs/1",age=0,kind="preprint")
         self.assertEqual(core.rank_candidates([paper,a],[],NOW)[0][0],a)
+    def test_utc_plus_8_boundary_and_48_hour_limit(self):
+        now=dt.datetime(2026,12,30,17,tzinfo=core.UTC) # Dec 31, 01:00 UTC+8
+        a=core.Article("GPT update","https://example.org/a","2026-12-30T16:00:00+00:00","Lab","lab","official",3)
+        b=core.Article("Gemini news","https://example.org/b","2026-12-30T15:59:59+00:00","Lab","lab","official",3)
+        self.assertEqual([x[0] for x in core.rank_candidates([a,b],[],now,allow_recent=False)],[a])
+        self.assertEqual(core.rank_candidates([article(age=3)],[],NOW),[])
+        self.assertEqual(core.digest_record(core.rank_candidates([a],[],now)[0],"2026-12-31",1)["freshness"],"same_day")
+    def test_morning_waits_even_if_recent_available(self):
+        morning=dt.datetime(2026,12,30,1,tzinfo=core.UTC)
+        a=article(age=1)
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"docs").mkdir()
+            (root/"dashboard.template.html").write_text("{{RADAR_DATA}}")
+            fetch=lambda _:([a],[{"source":"Lab","ok":True,"parsed":1}])
+            wait=core.update(root,morning,fetcher=fetch)
+            self.assertEqual(wait["status"],"awaiting_same_day_news")
+            self.assertEqual(core.load_json(root/"data"/"news.json",[]),[])
+            late=core.update(root,NOW,fetcher=fetch)
+            self.assertEqual(late["status"],"selected")
+            self.assertEqual(late["news"]["freshness"],"recent_fallback")
+    def test_all_sources_failed_distinct_from_no_news(self):
+        result=core.update(Path("unused"),NOW,dry_run=True,fetcher=lambda _: ([],[{"source":"Lab","ok":False,"error":"HTTPError"}]))
+        self.assertEqual(result["status"],"sources_failed")
     def test_determinism(self):
         a,b=article(),article("GPT launch","https://example.org/gpt")
         one=core.rank_candidates([a,b],[],NOW)

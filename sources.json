@@ -40,5 +40,47 @@
     "url": "https://rss.arxiv.org/rss/cs.CL",
     "kind": "preprint",
     "weight": 0
+  },
+  {
+    "id": "msr",
+    "name": "Microsoft Research",
+    "url": "https://www.microsoft.com/en-us/research/feed/",
+    "kind": "official",
+    "weight": 3
+  },
+  {
+    "id": "aws-ml",
+    "name": "AWS Machine Learning",
+    "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+    "kind": "official",
+    "weight": 2
+  },
+  {
+    "id": "nvidia-dev",
+    "name": "NVIDIA Developer",
+    "url": "https://developer.nvidia.com/blog/feed/",
+    "kind": "official",
+    "weight": 2
+  },
+  {
+    "id": "arxiv-ai",
+    "name": "arXiv cs.AI",
+    "url": "https://rss.arxiv.org/rss/cs.AI",
+    "kind": "preprint",
+    "weight": 0
+  },
+  {
+    "id": "arxiv-sd",
+    "name": "arXiv cs.SD",
+    "url": "https://rss.arxiv.org/rss/cs.SD",
+    "kind": "preprint",
+    "weight": 0
+  },
+  {
+    "id": "arxiv-as",
+    "name": "arXiv eess.AS",
+    "url": "https://rss.arxiv.org/rss/eess.AS",
+    "kind": "preprint",
+    "weight": 0
   }
 ]

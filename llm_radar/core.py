@@ -28,7 +28,8 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/lululu123890/llm-daily-radar"
 SITE = "https://lululu123890.github.io/llm-daily-radar/"
 MAX_BYTES = 8 * 1024 * 1024
-MAX_AGE_DAYS = 14
+MAX_AGE_DAYS = 2
+FALLBACK_HOUR = 21  # UTC+8; wait for same-day releases before using recent news
 
 # A model-specific anchor is required; generic AI marketing is not enough.
 ANCHORS = re.compile(
@@ -72,6 +73,7 @@ class Article:
     kind: str
     weight: int
     description: str = ""
+    date_basis: str = "published"
 
 def clean_text(value: str) -> str:
     value = re.sub(r"<[^>]*>", " ", html.unescape(value or ""))
@@ -142,12 +144,15 @@ def parse_feed(xml: bytes, source: dict) -> list[Article]:
         link = canonical_url(urlparse.urljoin(source["url"], raw_link)) if raw_link else ""
         if not link:
             link = canonical_url(field(item, "guid", "id"))
-        date = parse_date(field(item, "pubDate", "published", "updated", "date"))
+        # An Atom updated timestamp may merely be an edit to an old article.
+        original = field(item, "pubDate", "published", "date")
+        date_basis = "published" if original else "updated_only"
+        date = parse_date(original or field(item, "updated"))
         if not title or not link or not date:
             continue
         desc = clean_text(field(item, "description", "summary", "content"))
         articles.append(Article(title[:350], link, date.isoformat(), source["name"],
-                                source["id"], source["kind"], int(source["weight"]), desc[:6000]))
+                                source["id"], source["kind"], int(source["weight"]), desc[:6000], date_basis))
     return articles
 
 def fetch_one(source: dict):
@@ -237,17 +242,19 @@ def titles_similar(a, b):
     jaccard = len(sa & sb) / max(1, len(sa | sb))
     return jaccard >= 0.83 and difflib.SequenceMatcher(None, a, b).ratio() >= 0.86
 
-def rank_candidates(articles: list[Article], history: list[dict], now: dt.datetime):
+def rank_candidates(articles: list[Article], history: list[dict], now: dt.datetime, *, allow_recent=True):
     used_urls = {x["url"] for x in history}
     prior_titles = [x["title"] for x in history]
     recent_sources = Counter(x["source_id"] for x in history[-7:])
     scored = []
     for a in articles:
         date = parse_date(a.published)
-        if not date:
+        if not date or a.date_basis != "published":
             continue
         age = (now.astimezone(UTC) - date).total_seconds() / 86400
-        if age < -0.02 or age > MAX_AGE_DAYS:
+        if age < 0 or age > MAX_AGE_DAYS:
+            continue
+        if not allow_recent and date.astimezone(LOCAL).date() != now.astimezone(LOCAL).date():
             continue
         if a.url in used_urls or any(titles_similar(a.title, t) for t in prior_titles):
             continue
@@ -265,11 +272,14 @@ def rank_candidates(articles: list[Article], history: list[dict], now: dt.dateti
             "diversity": -0.3 * min(4, recent_sources[a.source_id]),
         }
         scored.append((a, tags, terms, points, round(sum(points.values()), 3), age))
-    # Prefer news/official blogs published in the past week; recent preprints
-    # are a clearly labeled fallback on slow news days.
-    official = [item for item in scored if item[0].kind == "official" and item[-1] <= 7]
-    fresh = [item for item in scored if item[-1] <= 7]
-    pool = official or fresh or scored
+    # Calendar date outranks source and score. In each newest date tier,
+    # prefer official releases; a same-day preprint outranks yesterday's blog.
+    if not scored:
+        return []
+    latest_day = max(parse_date(x[0].published).astimezone(LOCAL).date() for x in scored)
+    newest = [x for x in scored if parse_date(x[0].published).astimezone(LOCAL).date() == latest_day]
+    official = [x for x in newest if x[0].kind == "official"]
+    pool = official or newest
     pool.sort(key=lambda x: (-x[4], x[-1], x[0].url))
     unique = []
     for x in pool:
@@ -296,6 +306,9 @@ def digest_record(chosen, day, candidate_count):
     record = {
         "id": hashlib.sha256(a.url.encode()).hexdigest()[:16],
         "day": day, "published": a.published, "title": a.title,
+        "publication_day": parse_date(a.published).astimezone(LOCAL).date().isoformat(),
+        "freshness": "same_day" if parse_date(a.published).astimezone(LOCAL).date().isoformat() == day else "recent_fallback",
+        "date_basis": a.date_basis,
         "url": a.url, "source": a.source, "source_id": a.source_id,
         "kind": kind, "tags": tags, "keywords": terms,
         "summary": f"{a.source} 的{kind}；核心主题为{'、'.join(tags)}，相关概念：{term_text}。原文标题与发布日期见记录，具体结论须核对发布方资料。",
@@ -330,7 +343,7 @@ def search(history, query="", tag=None, source=None):
             continue
         if source and source.casefold() != item["source"].casefold():
             continue
-        content = " ".join([item["title"], item["summary"], item["reflection"], item["source"],
+        content = " ".join([item["title"], item.get("title_zh",""), item["summary"], item["reflection"], item["source"],
                             " ".join(item["tags"]), " ".join(item["keywords"])]).casefold()
         if all(t in content for t in terms):
             rows.append(item)
@@ -350,7 +363,7 @@ def render(root, history, health):
     if latest:
         out += [f"## 最新精选 · {latest['day']}", "",
                 f"[{md_escape(latest['title'])}](<{latest['url']}>)",
-                f"- 来源：{md_escape(latest['source'])} ｜ {latest['kind']} ｜ 原始日期 {latest['published'][:10]}",
+                f"- 来源：{md_escape(latest['source'])} ｜ {latest['kind']} ｜ 发布日期（UTC+8） {parse_date(latest['published']).astimezone(LOCAL).date().isoformat()}",
                 f"- 分类：{' / '.join(latest['tags'])}",
                 f"- 自动摘要：{md_escape(latest['summary'])}",
                 f"- 研究感悟（自动建议，非事实）：{md_escape(latest['reflection'])}", ""]
@@ -391,11 +404,13 @@ def update(root, now=None, dry_run=False, fetcher=fetch_all):
     now = now or dt.datetime.now(UTC)
     day = now.astimezone(LOCAL).date().isoformat()
     history = load_json(root/"data"/"news.json", [])
-    if any(x["day"] == day for x in history):
-        return {"status": "already_collected", "day": day, "news": history[-1]}
+    existing = next((x for x in history if x["day"] == day), None)
+    if existing:
+        return {"status": "already_collected", "day": day, "news": existing}
     sources = load_json(root/"sources.json", [])
     articles, statuses = fetcher(sources)
-    ranked = rank_candidates(articles, history, now)
+    allow_recent = now.astimezone(LOCAL).hour >= FALLBACK_HOUR
+    ranked = rank_candidates(articles, history, now, allow_recent=allow_recent)
     if ranked:
         a, tags, terms, points, score, age = ranked[0]
         # Do not fetch extra metadata during a fixture test; only live collection.
@@ -405,8 +420,12 @@ def update(root, now=None, dry_run=False, fetcher=fetch_all):
         selected = digest_record((a,tags,terms,points,score,age), day, len(ranked))
     else:
         selected = None
+    all_failed = bool(statuses) and not any(s.get("ok") for s in statuses)
+    status = ("selected" if selected else "sources_failed" if all_failed
+              else "no_eligible_news" if allow_recent else "awaiting_same_day_news")
     health = {"checked_at_utc": now.astimezone(UTC).isoformat(), "day": day,
-              "status": "selected" if selected else "no_eligible_news",
+              "status": status, "policy": "same_day_first_48h_fallback",
+              "phase": "evening_fallback" if allow_recent else "same_day_only",
               "sources": [{
                   k: v for k, v in s.items() if k in ("source", "ok", "parsed", "error")
               } for s in statuses], "parsed": len(articles), "eligible": len(ranked)}

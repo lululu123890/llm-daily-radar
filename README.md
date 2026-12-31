@@ -10,11 +10,11 @@ One source-linked LLM story per UTC+8 calendar day, with a searchable archive an
 | 功能 | 实现 |
 |---|---|
 | 自动聚合 | 官方 RSS/Atom，多源并发、超时隔离、健康检查 |
-| 日更精选 | 每天最多一条；按模型主题相关性、发布时间、来源权重、主题标签与来源多样性排序 |
+| 日更精选 | 每天最多一条；当天发布优先，晚间回退最近48小时；按相关性、来源与主题证据排序 |
 | 去重 | 标准化 URL、移除跟踪参数、标题相似度；同一天反复运行不重复收录 |
 | 分类与关键字 | 语音音频、多模态、模型发布、推理/智能体、训练数据、安全评测、开源部署等 |
 | 摘要与技术思考 | 透明规则摘要、来源短摘录、结合分类给出研究启发；不把自动建议当作新闻事实 |
-| 交互式知识库 | 多关键词检索、分类/来源/月份筛选、收藏、个人感悟笔记与导出、随机回顾、近七天趋势、热门分类 |
+| 交互式知识库 | 关键词检索、分类/来源/月份/时效筛选、收藏、感悟笔记与导出；动态雷达、深浅色、灵感盲盒、阅读进度、七日信号图、来源小测验、复制摘要 |
 | 多格式归档 | Markdown、JSON、CSV、RSS、单文件 HTML，GitHub Actions 定时更新并部署网站 |
 
 ## How it works
@@ -30,9 +30,9 @@ flowchart LR
  F --> H[Searchable static dashboard]
 ~~~
 
-评分（可审计）：标题中直接匹配模型相关关键词 +5，否则正文元数据匹配 +2；新鲜度为 6×exp(-age/3)，再加来源权重、分类证据，减最近来源复用惩罚。优先选择过去七天内的官方动态；安静时段可选近期 arXiv 预印本（明确标记），最久不超过14天。保留原始发布日期与收录日期；没有合格的新内容时记录无结果，不重复或编造新闻。
+评分（可审计）：标题中直接匹配模型相关关键词 +5，否则正文元数据匹配 +2；新鲜度为 6×exp(-age/3)，再加来源权重、分类证据，减最近来源复用惩罚。先按 UTC+8 发布日筛选当天新闻（当天预印本优先于前一天官方动态）；同一发布时间日期优先官方动态，再按评分排序。21:00 前只收当天发布；晚间允许回退到最近 48 小时，明确标注近期回顾。只保留可辨认的发布日期（不把仅有 Atom updated 的记录当作新发布），没有合格的新内容时记录无结果，不重复或编造新闻。
 
-官方数据源在 [sources.json](sources.json)：[OpenAI](https://openai.com/news/rss.xml)、[Google DeepMind](https://deepmind.google/blog/rss.xml)、[Google AI](https://blog.google/innovation-and-ai/technology/ai/rss/)、[Hugging Face](https://huggingface.co/blog/feed.xml)、[Google Research](https://research.google/blog/rss/)、[arXiv cs.CL](https://rss.arxiv.org/rss/cs.CL)。来源自述不一定是独立验证。预印本未经同行评审。仅使用标题、链接、原始日期、分类和很短的来源简介摘录（不保存全文）；研究感悟为按主题自动映射的建议。摘要基于标题与RSS元数据，不是全文阅读或 LLM 生成；需要核对具体发布范围、评测和结论时，请点原文。
+12 个数据源在 [sources.json](sources.json)：OpenAI、Google DeepMind、Google AI、Hugging Face、Google Research、Microsoft Research、AWS Machine Learning、NVIDIA Developer，以及 arXiv cs.CL、cs.AI、cs.SD、eess.AS。来源自述不一定是独立验证。预印本未经同行评审。仅使用标题、链接、原始日期、分类和很短的来源简介摘录（不保存全文）；研究感悟为按主题自动映射的建议。摘要基于标题与RSS元数据，不是全文阅读或 LLM 生成；需要核对具体发布范围、评测和结论时，请点原文。
 
 ## Quick start
 
@@ -48,15 +48,15 @@ python -m llm_radar stats
 python -m llm_radar render
 ~~~
 
-打开 `docs/index.html` 即可离线浏览归档，无需运行服务器；收藏与个人笔记仅写入浏览器 localStorage，支持导出自己的笔记 JSON。可通过 `python -m http.server 8000 --directory docs` 本地访问。CLI 搜索结果也为 JSON，可进一步用 pandas 分析。
+打开 `docs/index.html` 即可离线浏览归档，无需运行服务器；收藏、已读、深浅色及个人笔记仅写入浏览器 localStorage，支持导出自己的笔记 JSON。可通过 `python -m http.server 8000 --directory docs` 本地访问。CLI 搜索结果也为 JSON，可进一步用 pandas 分析。
 
 ## Daily schedule
 
-GitHub Actions 每天 UTC+8 08:17（UTC 00:17）运行；可手动执行 "Daily news & dashboard"。GitHub 的调度可能延迟；若公开仓库长期无活动，平台可能停用定时任务。失败只记录状态，保留既有历史数据。不需要私人 API Token：工作流内置的仓库级 GITHUB_TOKEN 用于提交归档；部署采用 GitHub Pages 的标准 Actions 权限。可在 Settings → Pages 选择 GitHub Actions 发布。在 Actions 中可查看日志和停用/重新启用任务。
+GitHub Actions 每天 UTC+8 08:17、14:37、21:37（UTC 00:17、06:37、13:37）尝试收录，当天已有记录即不再新增；可手动执行 "Daily news & dashboard"。GitHub 的调度可能延迟；若公开仓库长期无活动，平台可能停用定时任务。失败只记录状态，保留既有历史数据。不需要私人 API Token：工作流内置的仓库级 GITHUB_TOKEN 用于提交归档；部署采用 GitHub Pages 的标准 Actions 权限。可在 Settings → Pages 选择 GitHub Actions 发布。在 Actions 中可查看日志和停用/重新启用任务。
 
 ## 数据结构与边界
 
-`data/news.json` 是唯一归档：每条记录包括 collection day、published UTC、来源、可信链接、主题标签、关键词、摘要、研究启发、评分明细及入选候选数。`data/health.json` 记录最近一次实际抓取状态。`docs/` 和 `NEWS.md` 可由归档完全重建。规则排序不是事实准确性鉴定，也不能覆盖所有媒体，不冒充全面新闻搜索或客观重要性排名。无需模型额度，适合在本科/研究生 AI 方向作品集展示信息检索与工程化思路。
+`data/news.json` 是唯一归档：每条记录包括 collection day、published UTC、来源、可信链接、主题标签、关键词、摘要、研究启发、评分明细及入选候选数。`data/health.json` 记录最近一次实际抓取状态、当天优先/晚间回退阶段与来源健康；网页区分当天发布和近期回顾。`docs/` 和 `NEWS.md` 可由归档完全重建。规则排序不是事实准确性鉴定，也不能覆盖所有媒体，不冒充全面新闻搜索或客观重要性排名。无需模型额度，适合在本科/研究生 AI 方向作品集展示信息检索与工程化思路。
 
 MIT code license; news titles and linked material belong to their respective publishers. Initial implementation developed with AI assistance.
 
