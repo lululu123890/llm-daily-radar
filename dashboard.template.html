@@ -5,7 +5,7 @@
 <title>LLM Daily Radar · 大模型每日新闻</title>
 <meta name="description" content="每天一条值得关注的大模型动态，附来源、分类、摘要与研究启发。">
 <link rel="alternate" type="application/rss+xml" title="LLM Daily Radar" href="feed.xml">
-<link rel="stylesheet" href="chat.css">
+<link rel="stylesheet" href="chat.css?v=2.2">
 <style>
 :root{color-scheme:light dark;--bg:#f3f6fb;--panel:#ffffff;--ink:#182a3b;--muted:#607184;--line:#dfe6ed;--accent:#006c79;--accentSoft:#e0f4f3;--shadow:0 6px 24px #2938460b;--banner:#0e3440;--bannerText:#f3fbff}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1720;--panel:#152533;--ink:#eff7fc;--muted:#aec1cd;--line:#334758;--accent:#70e0d9;--accentSoft:#1b454c;--shadow:0 4px 18px #0003;--banner:#163c47;--bannerText:#f3fbff}}
@@ -28,7 +28,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </style>
 </head>
 <body><main>
-<nav class="topbar" aria-label="站点导航"><div class="brand"><span class="brandmark" aria-hidden="true">◎</span> LLM DAILY RADAR <span style="color:var(--accent)">2.1</span></div><button id="theme" aria-label="切换深浅色主题">☀ 浅色</button></nav>
+<nav class="topbar" aria-label="站点导航"><div class="brand"><span class="brandmark" aria-hidden="true">◎</span> LLM DAILY RADAR <span style="color:var(--accent)">2.2</span></div><button id="theme" aria-label="切换深浅色主题">☀ 浅色</button></nav>
 <header><div>
 <div class="eyebrow"><span class="live-dot"></span> AI RESEARCH INTELLIGENCE · <span id="todayDate"></span></div>
 <h1>今天，AI 有什么新动向？<span>大模型每日新闻雷达</span></h1>
@@ -40,17 +40,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="metrics" role="group" aria-label="归档统计">
 <div class="metric"><div class="metric-icon">▤</div><div><b id="total">0</b><span>累计精选</span></div></div><div class="metric"><div class="metric-icon">◉</div><div><b id="sourceCount">0</b><span>监测来源</span></div></div><div class="metric"><div class="metric-icon">↗</div><div><b id="weekCount">0</b><span>近七天收录</span></div></div><div class="metric"><div class="metric-icon">⚡</div><div><b id="freshRate">—</b><span>当天发布占比</span></div></div>
 </div>
+<div id="readingDesk" class="reading-desk"><div class="reading-column">
 <section class="feature" id="todayFeature" aria-label="今日新闻"></section>
-<section class="chat-panel" id="radarChat" aria-label="新闻聊天 AI">
-<div class="chat-head"><div class="chat-brand"><div class="chat-orb" aria-hidden="true">✦</div><div><h2>Radar Copilot · 新闻聊天 AI</h2><p>问新闻、懂技术、找研究灵感 · 本机运行，无需 API Key</p></div></div><span class="fresh-badge">免费 · 本地推理</span></div>
-<div class="chat-controls"><button id="chatNews" aria-pressed="true">新闻问答</button><button id="chatGeneral" aria-pressed="false">自由聊天</button><label for="chatDevice" class="sr-only">推理设备</label><select id="chatDevice" title="推理设备"><option value="auto">自动设备</option><option value="gpu">WebGPU 加速</option><option value="cpu">CPU 兼容模式</option></select><button id="chatLoad" class="chat-primary">开启本机 AI</button><button id="chatStop" disabled>停止</button><button id="chatUnload" disabled>释放模型</button><button id="chatClear">清空聊天</button><span class="chat-state" id="chatState" role="status">未开启本机 AI</span></div>
-<div class="chat-status"><span id="chatStatus">点击开启才会下载 Qwen2.5-0.5B-Instruct (4-bit，约 800 MB)；推荐电脑 Chrome/Edge 与 Wi-Fi，CPU 模式较慢。</span> <progress id="chatProgress" max="100" value="0" hidden></progress><span>｜<a href="https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA" target="_blank" rel="noopener noreferrer">模型来源</a></span></div>
-<div class="chat-msgs" id="chatMessages" role="log" aria-label="聊天记录" aria-live="polite"></div>
-<div class="chat-compose"><div class="chat-prompts"><button data-chat-prompt="今天有什么大模型新闻？">⚡ 今天有什么新闻？</button><button data-chat-prompt="SageMaker 有什么研究启发？">✦ 找研究启发</button><button data-chat-prompt="Gemini 相关新闻">⌕ 查 Gemini</button><button data-chat-prompt="最近有哪些新闻？">▦ 近期热点</button></div>
-<div class="chat-context" id="chatContext" hidden><span id="chatContextLabel"></span><button id="chatUnselect">取消指定新闻</button></div>
-<form id="chatForm"><div class="chat-inputline"><label for="chatQuestion" class="sr-only">向 AI 提问</label><textarea id="chatQuestion" rows="2" maxlength="600" placeholder="例如：今天有什么大模型新闻？有什么研究启发？"></textarea><button id="chatSend" class="chat-primary" type="submit">发送 ↑</button></div></form>
-<p class="chat-footnote">未开启模型时可立即检索已有摘要，不冒充 AI 生成。开启后约 800 MB 首次下载，浏览器缓存可能被清理；使用设备计算资源，无需付费 API。自由聊天不联网；新闻回答仅基于归档摘要，模型可能出错。聊天仅在本次页面会话保留。</p></div></section>
-<div class="layout">
 <section aria-label="新闻列表" id="archive"><h2 class="sectiontitle">新闻档案 <span style="color:var(--accent)">/</span> Archive</h2>
 <div class="filters"><label for="query" class="sr-only">搜索关键词</label><input id="query" type="search" placeholder="搜索 Gemini、语音、训练、SFT…">
 <label for="tag" class="sr-only">分类</label><select id="tag"><option value="">全部分类</option></select>
@@ -60,7 +51,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <button id="favorites" aria-pressed="false">☆ 只看收藏</button><button id="unread" aria-pressed="false">◯ 只看未读</button><button id="random">🎲 随机回顾</button><button id="clear">清除筛选</button><button id="exportNotes">导出个人笔记</button></div>
 <div id="resultCount" class="find-label" aria-live="polite"></div><div id="cards"></div>
 </section>
-<aside class="sidebar">
+<aside class="sidebar reading-stats">
 <div class="panel"><h2>✦ 我的阅读进度</h2><div class="progress"><div class="meter" id="meter"><b id="readRate">0%</b></div><div><strong id="readCount">已读 0 / 0</strong><div class="helper">每天一点，积累研究知识库。</div></div></div></div>
 <div class="panel"><h2>▦ 七日信号图</h2><div class="calendar" id="calendar"></div><div class="helper">带色圆点：已收录；空白：无收录。点击日期筛选；金色边框为今天。</div></div>
 <div class="panel"><h2>✳ 雷达小测验</h2><div id="quiz" class="quiz"></div><p class="helper">基于真实归档，回顾新闻来源。</p></div>
@@ -69,7 +60,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="panel"><h2>来源健康</h2><div id="health"></div><div class="helper">每日 08:17 / 14:37 / 21:37（UTC+8）检查，可能延迟。晚间若无当天发布内容，才回退最近 48 小时；无合格新闻不补写。</div></div>
 <div class="panel"><h2>阅读说明</h2><p class="helper">摘要：默认基于源标题与 RSS 元数据；另行核对原文的条目会明确标记。研究感悟：根据标签生成的建议，不表示原文事实。预印本未经同行评审。收藏记录保存在当前浏览器，不上传。原文标题、时间和链接保留，请以发布方为准。</p></div>
 </aside></div>
-<footer>LLM Daily Radar 2.1 · 自动整理，不替代原文阅读 · 不需要付费 API</footer></main><div id="toast" class="toast" role="status" hidden></div>
+<aside class="chat-dock" id="chatDock" aria-label="文章右侧问答"><section class="chat-panel" id="radarChat" aria-label="新闻聊天 AI">
+<div class="chat-head"><div class="chat-brand"><div class="chat-orb" aria-hidden="true">✦</div><div><h2>Radar Copilot · 问答</h2><p>边读边问 · 术语即时解释 · 免费 AI</p></div></div><button id="chatClose" class="chat-close" aria-label="关闭问答">关闭 ×</button></div>
+<div class="chat-control-group"><div class="chat-mode-row"><button id="chatNews" aria-pressed="true">新闻问答</button><button id="chatGeneral" aria-pressed="false">自由聊天</button><details class="chat-settings"><summary>设置 ▾</summary><div class="chat-settings-row"><label for="chatDevice" class="sr-only">推理设备</label><select id="chatDevice" title="推理设备"><option value="auto">自动设备</option><option value="gpu">WebGPU 加速</option><option value="cpu">CPU 兼容模式</option></select><button id="chatUnload" disabled>释放模型</button><button id="chatClear">清空聊天</button><a href="https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA" target="_blank" rel="noopener noreferrer">模型来源 ↗</a></div></details></div>
+<div class="chat-controls"><button id="chatLoad" class="chat-primary">开启本机 AI</button><button id="chatStop" disabled hidden>停止</button><span class="chat-state" id="chatState" role="status">技术词典已就绪</span></div></div>
+<div class="chat-status"><span id="chatStatus">开启 AI 首次约 800 MB，推荐 Chrome/Edge + Wi-Fi。</span> <progress id="chatProgress" max="100" value="0" hidden></progress></div>
+<div class="chat-msgs" id="chatMessages" role="log" aria-label="聊天记录" aria-live="polite"></div>
+<div class="chat-compose"><div class="chat-prompts"><button data-chat-prompt="集群是啥？">💡 集群是啥？</button><button data-chat-prompt="今天发布了什么新闻？">⚡ 今天发布</button><button data-chat-prompt="这条新闻有什么研究启发？">✦ 研究启发</button></div>
+<div class="chat-context" id="chatContext" hidden><span id="chatContextLabel"></span><button id="chatUnselect">取消指定</button></div>
+<form id="chatForm"><div class="chat-inputline"><label for="chatQuestion" class="sr-only">向 AI 提问</label><textarea id="chatQuestion" rows="2" maxlength="600" placeholder="问技术名词、新闻或研究灵感…"></textarea><button id="chatSend" class="chat-primary" type="submit">发送 ↑</button></div></form>
+<p class="chat-footnote">词典无需下载；自由聊天需开启本机 AI。不联网搜索，不上传聊天，答案可能有误。</p></div></section></aside>
+<button id="chatDockToggle" class="chat-dock-toggle" aria-controls="chatDock" aria-expanded="false">✦ 问 AI</button>
+</div>
+<footer>LLM Daily Radar 2.2 · 自动整理，不替代原文阅读 · 不需要付费 API</footer></main><div id="toast" class="toast" role="status" hidden></div>
 <script id="data" type="application/json">{{RADAR_DATA}}</script>
 <script>
 "use strict";
@@ -108,7 +111,7 @@ function progress(){const n=news.filter(x=>readIds.has(x.id)).length,pct=news.le
 // Today's collection status is distinct from the original publication day.
 const todays=news.find(x=>x.day===today),feature=todays||news[0],featureBox=$("todayFeature"),head=el("div",null,"feature-top");
 head.append(el("span",todays?"✦ 今日精选 / TODAY'S PICK":"✦ 今日雷达 / TODAY'S SIGNAL","feature-title"),todays?freshness(todays):el("span","今日暂未收录","fresh-badge recent-badge"));featureBox.append(head);
-if(feature){featureBox.append(el("h2",feature.title_zh||feature.title),el("p",(todays?"":"最近收录 · ")+feature.source+" · 发布 "+publicationDay(feature)+" · 收录 "+feature.day+" (UTC+8)"),el("p",feature.summary));if(feature.title_zh)featureBox.append(el("p","原文："+feature.title,"helper"));const actions=el("div",null,"actions"),url=safeLink(feature.url);if(url){const a=el("a","阅读原文 ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";actions.append(a)}actions.append(button("查看摘要与研究感悟 ↓",()=>{clearFilters(false);randomId=feature.id;render();$("archive").scrollIntoView({block:"start"})}));featureBox.append(actions)}else{featureBox.append(el("h2","正在等待第一条可信新闻"),el("p","有合格新闻才收录，不用旧闻冒充今天。"))}
+if(feature){featureBox.append(el("h2",feature.title_zh||feature.title),el("p",(todays?"":"最近收录 · ")+feature.source+" · 发布 "+publicationDay(feature)+" · 收录 "+feature.day+" (UTC+8)"),el("p",feature.summary));if(feature.title_zh)featureBox.append(el("p","原文："+feature.title,"helper"));const actions=el("div",null,"actions"),url=safeLink(feature.url);if(url){const a=el("a","阅读原文 ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";actions.append(a)}actions.append(button("查看摘要与研究感悟 ↓",()=>{clearFilters(false);randomId=feature.id;render();$("archive").scrollIntoView({block:"start"})}));actions.append(button("✦ 问这条新闻",()=>window.dispatchEvent(new CustomEvent("radar:ask",{detail:{id:feature.id}}))));featureBox.append(actions)}else{featureBox.append(el("h2","正在等待第一条可信新闻"),el("p","有合格新闻才收录，不用旧闻冒充今天。"))}
 if(!todays&&data.health.day===today){const m={awaiting_same_day_news:"尚无符合条件的当天新闻，稍后继续检查。",sources_failed:"最近检查来源全部失败。",no_eligible_news:"没有符合条件的新内容。"};featureBox.append(el("p",m[data.health.status]||"今日暂无记录。","helper"))}
 const words=new Map();for(const row of news)for(const word of row.keywords){const k=word.toLowerCase(),v=words.get(k)||{label:word,count:0};v.count++;words.set(k,v)}
 function queryWord(word){clearFilters(false);$("query").value=word;render();$("archive").scrollIntoView({block:"start"})}
@@ -148,6 +151,6 @@ $("random").addEventListener("click",()=>{const rows=news.filter(matched);if(row
 $("exportNotes").addEventListener("click",()=>{const payload=Object.entries(notes).filter(([k,v])=>typeof v==="string"&&v.trim()).map(([id,note])=>({id,title:news.find(x=>x.id===id)?.title||id,note}));const u=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="llm-radar-personal-notes.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
 render();
 </script>
-<script type="module" src="chat-ui.mjs"></script></body></html>
+<script type="module" src="chat-ui.mjs?v=2.2"></script></body></html>
 
 
