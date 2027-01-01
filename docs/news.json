@@ -79,12 +79,47 @@
       "rule_summary": "AWS Machine Learning 的官方来源动态；核心主题为推理智能体，相关概念：Generative AI。原文标题与发布日期见记录，具体结论须核对发布方资料。",
       "rule_reflection": "关注准确率与计算成本的权衡：固定输入与工具权限，分别记录成功率、延迟、token 消耗，以及失败模式。",
       "title_zh": "AWS SageMaker：HyperPod 集群支持推理配置自动优化"
+    },
+    {
+      "id": "7b78cce8e87ea11d",
+      "day": "2027-01-01",
+      "published": "2027-01-01T05:00:00+00:00",
+      "title": "Soft Preference Optimization: Aligning Language Models to Expert Distributions",
+      "publication_day": "2027-01-01",
+      "freshness": "same_day",
+      "date_basis": "published",
+      "url": "https://arxiv.org/abs/2405.00747",
+      "source": "arXiv cs.AI",
+      "source_id": "arxiv-ai",
+      "kind": "研究预印本",
+      "tags": [
+        "模型发布",
+        "推理智能体",
+        "训练与数据"
+      ],
+      "keywords": [
+        "Language Models"
+      ],
+      "summary": "arXiv cs.AI 的研究预印本；核心主题为模型发布、推理智能体、训练与数据，相关概念：Language Models。原文标题与发布日期见记录，具体结论须核对发布方资料。",
+      "evidence": "arXiv:2405.00747v5 Announce Type: replace-cross Abstract: Preference optimization methods such as DP…",
+      "reflection": "先检查模型卡、权重/接口可用性、许可证以及评测条件。若要复现，应锁定版本并建立同口径基线，避免直接比较厂商宣传分数。",
+      "summary_method": "透明规则：基于标题与RSS元数据提取主题；非全文摘要",
+      "score": 12.327,
+      "score_breakdown": {
+        "relevance": 5,
+        "recency": 5.827,
+        "source": 0,
+        "topic": 1.5,
+        "diversity": -0.0
+      },
+      "candidate_count": 325,
+      "age_days_at_selection": 0.09
     }
   ],
   "health": {
-    "checked_at_utc": "2026-12-31T20:40:36.131153+00:00",
+    "checked_at_utc": "2027-01-01T07:06:26.237743+00:00",
     "day": "2027-01-01",
-    "status": "awaiting_same_day_news",
+    "status": "selected",
     "policy": "same_day_first_48h_fallback",
     "phase": "same_day_only",
     "sources": [
@@ -116,7 +151,7 @@
       {
         "source": "arXiv cs.CL",
         "ok": true,
-        "parsed": 220
+        "parsed": 210
       },
       {
         "source": "Microsoft Research",
@@ -136,35 +171,39 @@
       {
         "source": "arXiv cs.AI",
         "ok": true,
-        "parsed": 333
+        "parsed": 334
       },
       {
         "source": "arXiv cs.SD",
         "ok": true,
-        "parsed": 15
+        "parsed": 20
       },
       {
         "source": "arXiv eess.AS",
         "ok": true,
-        "parsed": 8
+        "parsed": 9
       }
     ],
-    "parsed": 2518,
-    "eligible": 0
+    "parsed": 2515,
+    "eligible": 325
   },
   "stats": {
-    "total": 2,
+    "total": 3,
     "by_tag": {
       "安全与评测": 1,
-      "推理智能体": 1,
-      "开源与部署": 1
+      "推理智能体": 2,
+      "开源与部署": 1,
+      "模型发布": 1,
+      "训练与数据": 1
     },
     "by_source": {
       "Google DeepMind": 1,
-      "AWS Machine Learning": 1
+      "AWS Machine Learning": 1,
+      "arXiv cs.AI": 1
     },
     "by_month": {
-      "2026-12": 2
+      "2026-12": 2,
+      "2027-01": 1
     }
   }
 }
