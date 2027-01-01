@@ -1,7 +1,7 @@
 {
-  "checked_at_utc": "2027-01-01T07:06:26.237743+00:00",
-  "day": "2027-01-01",
-  "status": "selected",
+  "checked_at_utc": "2027-01-01T20:59:59.882780+00:00",
+  "day": "2027-01-02",
+  "status": "awaiting_same_day_news",
   "policy": "same_day_first_48h_fallback",
   "phase": "same_day_only",
   "sources": [
@@ -67,5 +67,5 @@
     }
   ],
   "parsed": 2515,
-  "eligible": 325
+  "eligible": 0
 }
