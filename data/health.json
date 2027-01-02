@@ -1,7 +1,7 @@
 {
-  "checked_at_utc": "2027-01-01T20:59:59.882780+00:00",
+  "checked_at_utc": "2027-01-02T06:37:26.718875+00:00",
   "day": "2027-01-02",
-  "status": "awaiting_same_day_news",
+  "status": "selected",
   "policy": "same_day_first_48h_fallback",
   "phase": "same_day_only",
   "sources": [
@@ -33,7 +33,7 @@
     {
       "source": "arXiv cs.CL",
       "ok": true,
-      "parsed": 210
+      "parsed": 0
     },
     {
       "source": "Microsoft Research",
@@ -58,14 +58,14 @@
     {
       "source": "arXiv cs.SD",
       "ok": true,
-      "parsed": 20
+      "parsed": 0
     },
     {
       "source": "arXiv eess.AS",
       "ok": true,
-      "parsed": 9
+      "parsed": 0
     }
   ],
-  "parsed": 2515,
-  "eligible": 0
+  "parsed": 2276,
+  "eligible": 213
 }

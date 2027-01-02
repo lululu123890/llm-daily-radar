@@ -114,12 +114,48 @@
       },
       "candidate_count": 325,
       "age_days_at_selection": 0.09
+    },
+    {
+      "id": "371818d59d91ef17",
+      "day": "2027-01-02",
+      "published": "2027-01-02T05:00:00+00:00",
+      "title": "LENS: Choosing Among Language Models with Intermediate-Layer Answer Probabilities",
+      "publication_day": "2027-01-02",
+      "freshness": "same_day",
+      "date_basis": "published",
+      "url": "https://arxiv.org/abs/2507.23167",
+      "source": "arXiv cs.AI",
+      "source_id": "arxiv-ai",
+      "kind": "研究预印本",
+      "tags": [
+        "模型发布",
+        "推理智能体",
+        "训练与数据"
+      ],
+      "keywords": [
+        "Language Models",
+        "Mistral"
+      ],
+      "summary": "arXiv cs.AI 的研究预印本；核心主题为模型发布、推理智能体、训练与数据，相关概念：Language Models、Mistral。原文标题与发布日期见记录，具体结论须核对发布方资料。",
+      "evidence": "arXiv:2507.23167v2 Announce Type: replace-cross Abstract: LENS selects among answers from several la…",
+      "reflection": "先检查模型卡、权重/接口可用性、许可证以及评测条件。若要复现，应锁定版本并建立同口径基线，避免直接比较厂商宣传分数。",
+      "summary_method": "透明规则：基于标题与RSS元数据提取主题；非全文摘要",
+      "score": 12.066,
+      "score_breakdown": {
+        "relevance": 5,
+        "recency": 5.866,
+        "source": 0,
+        "topic": 1.5,
+        "diversity": -0.3
+      },
+      "candidate_count": 213,
+      "age_days_at_selection": 0.07
     }
   ],
   "health": {
-    "checked_at_utc": "2027-01-01T20:59:59.882780+00:00",
+    "checked_at_utc": "2027-01-02T06:37:26.718875+00:00",
     "day": "2027-01-02",
-    "status": "awaiting_same_day_news",
+    "status": "selected",
     "policy": "same_day_first_48h_fallback",
     "phase": "same_day_only",
     "sources": [
@@ -151,7 +187,7 @@
       {
         "source": "arXiv cs.CL",
         "ok": true,
-        "parsed": 210
+        "parsed": 0
       },
       {
         "source": "Microsoft Research",
@@ -176,34 +212,34 @@
       {
         "source": "arXiv cs.SD",
         "ok": true,
-        "parsed": 20
+        "parsed": 0
       },
       {
         "source": "arXiv eess.AS",
         "ok": true,
-        "parsed": 9
+        "parsed": 0
       }
     ],
-    "parsed": 2515,
-    "eligible": 0
+    "parsed": 2276,
+    "eligible": 213
   },
   "stats": {
-    "total": 3,
+    "total": 4,
     "by_tag": {
       "安全与评测": 1,
-      "推理智能体": 2,
+      "推理智能体": 3,
       "开源与部署": 1,
-      "模型发布": 1,
-      "训练与数据": 1
+      "模型发布": 2,
+      "训练与数据": 2
     },
     "by_source": {
       "Google DeepMind": 1,
       "AWS Machine Learning": 1,
-      "arXiv cs.AI": 1
+      "arXiv cs.AI": 2
     },
     "by_month": {
       "2026-12": 2,
-      "2027-01": 1
+      "2027-01": 2
     }
   }
 }
